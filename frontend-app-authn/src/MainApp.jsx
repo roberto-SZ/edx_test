@@ -7,6 +7,9 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import {
   EmbeddedRegistrationRoute, NotFoundPage, registerIcons, UnAuthOnlyRoute, Zendesk,
 } from './common-components';
+import AndonForgotPassword from './custom/AndonForgotPassword';
+import AndonLoginRegister from './custom/AndonLoginRegister';
+import AndonResetPassword from './custom/AndonResetPassword';
 import {
   AUTHN_PROGRESSIVE_PROFILING,
   LOGIN_PAGE,
@@ -18,12 +21,9 @@ import {
   RESET_PAGE,
 } from './data/constants';
 import { updatePathWithQueryParams } from './data/utils';
-import { ForgotPasswordPage } from './forgot-password';
-import Logistration from './logistration/Logistration';
 import { ProgressiveProfiling } from './progressive-profiling';
 import { RecommendationsPage } from './recommendations';
 import { RegistrationPage } from './register';
-import { ResetPasswordPage } from './reset-password';
 
 import './index.scss';
 
@@ -53,17 +53,17 @@ const MainApp = () => (
         <Route
           path={LOGIN_PAGE}
           element={
-            <UnAuthOnlyRoute><Logistration selectedPage={LOGIN_PAGE} /></UnAuthOnlyRoute>
+            <UnAuthOnlyRoute><AndonLoginRegister initialTab="login" /></UnAuthOnlyRoute>
           }
         />
         <Route
           path={REGISTER_PAGE}
           element={
-            <UnAuthOnlyRoute><Logistration selectedPage={REGISTER_PAGE} /></UnAuthOnlyRoute>
+            <UnAuthOnlyRoute><AndonLoginRegister initialTab="register" /></UnAuthOnlyRoute>
           }
         />
-        <Route path={RESET_PAGE} element={<UnAuthOnlyRoute><ForgotPasswordPage /></UnAuthOnlyRoute>} />
-        <Route path={PASSWORD_RESET_CONFIRM} element={<ResetPasswordPage />} />
+        <Route path={RESET_PAGE} element={<UnAuthOnlyRoute><AndonForgotPassword /></UnAuthOnlyRoute>} />
+        <Route path={PASSWORD_RESET_CONFIRM} element={<AndonResetPassword />} />
         <Route path={AUTHN_PROGRESSIVE_PROFILING} element={<ProgressiveProfiling />} />
         <Route path={RECOMMENDATIONS} element={<RecommendationsPage />} />
         <Route path={PAGE_NOT_FOUND} element={<NotFoundPage />} />

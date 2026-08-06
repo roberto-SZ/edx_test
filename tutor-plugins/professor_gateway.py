@@ -9,4 +9,11 @@ hooks.Filters.ENV_PATCHES.add_items([
         # every new signup out until manually activated via Django shell.
         'FEATURES["SKIP_EMAIL_VALIDATION"] = True',
     ),
+    (
+        "openedx-lms-common-settings",
+        # Needed for our custom "Андон Университет" certificate design
+        # (lms/djangoapps/certificates/views/webview.py reads this to decide
+        # whether to look up a CertificateTemplate DB record at all).
+        'FEATURES["CUSTOM_CERTIFICATE_TEMPLATES_ENABLED"] = True',
+    ),
 ])
