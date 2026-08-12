@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en-us">
+  <head>
+      <title>Course Authoring | <%= process.env.SITE_NAME %></title>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel="shortcut icon" href="<%=htmlWebpackPlugin.options.FAVICON_URL%>" type="image/x-icon" />
+      <!-- Cross-MFE theme sync: one shared file, served by the LMS, so every
+           vendored app pulls the same shim instead of copy-pasting it (see
+           professor_gateway_enroll/views.py::theme_sync_js). -->
+      <script src="http://local.openedx.io:8000/professor-gateway/api/theme-sync.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

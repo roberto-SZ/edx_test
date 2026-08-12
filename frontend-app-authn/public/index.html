@@ -5,6 +5,10 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <link rel="shortcut icon" href="<%=htmlWebpackPlugin.options.FAVICON_URL%>" type="image/x-icon"/>
+      <!-- Cross-MFE theme sync: one shared file, served by the LMS, so every
+           vendored app pulls the same shim instead of copy-pasting it (see
+           professor_gateway_enroll/views.py::theme_sync_js). -->
+      <script src="http://local.openedx.io:8000/professor-gateway/api/theme-sync.js"></script>
       <script src="https://cdnjs.cloudflare.com/ajax/libs/iframe-resizer/4.4.4/iframeResizer.contentWindow.min.js"
               integrity="sha512-IWwZFBvHzN41wNI6etRLLuLrDDj/6AwJcPt7cmKJAzluYTIHHQ1PF8wh0rSy05jxEvvjflVvH2MxeV6riyEEXg=="
               crossorigin="anonymous"

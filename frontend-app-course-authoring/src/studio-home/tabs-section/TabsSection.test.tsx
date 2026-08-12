@@ -1,0 +1,295 @@
+import { Routes, Route, useLocation } from 'react-router-dom';
+import { getConfig, setConfig } from '@edx/frontend-platform';
+
+import studioHomeMock from '@src/studio-home/__mocks__/studioHomeMock';
+import { userEvent } from '@testing-library/user-event';
+import { executeThunk } from '@src/utils';
+import { mockGetContentLibraryV2List } from '@src/library-authoring/data/api.mocks';
+import contentLibrariesListV2 from '@src/library-authoring/__mocks__/contentLibrariesListV2';
+import {
+  initializeMocks,
+  render as baseRender,
+  fireEvent,
+  screen,
+  act,
+} from '@src/testUtils';
+import messages from '../messages';
+import tabMessages from './messages';
+import TabsSection from '.';
+import {
+  initialState,
+  generateGetStudioHomeDataApiResponse,
+  generateGetStudioCoursesApiResponseV2,
+} from '../factories/mockApiResponses';
+import { getApiBaseUrl, getStudioHomeApiUrl } from '../data/api';
+import { fetchStudioHomeData } from '../data/thunks';
+
+const { studioShortName } = studioHomeMock;
+
+let axiosMock;
+let store;
+const courseApiLinkV2 = `${getApiBaseUrl()}/api/contentstore/v2/home/courses`;
+
+const tabSectionComponent = (overrideProps) => (
+  <TabsSection
+    showNewCourseContainer={false}
+    onClickNewCourse={() => {}}
+    isShowProcessing
+    librariesV2Enabled
+    {...overrideProps}
+  />
+);
+
+const LocationDisplay = () => {
+  const location = useLocation();
+
+  return <div data-testid="location-display">{location.pathname}</div>;
+};
+
+const render = (overrideProps = {}) =>
+  baseRender(
+    <>
+      <Routes>
+        <Route
+          path="/home"
+          element={tabSectionComponent(overrideProps)}
+        />
+        <Route
+          path="/libraries"
+          element={tabSectionComponent(overrideProps)}
+        />
+      </Routes>
+      <LocationDisplay />
+    </>,
+    { routerProps: { initialEntries: ['/home'] } },
+  );
+
+describe('<TabsSection />', () => {
+  beforeEach(() => {
+    const newMocks = initializeMocks({ initialState });
+    store = newMocks.reduxStore;
+    axiosMock = newMocks.axiosMock;
+    mockGetContentLibraryV2List.applyMock();
+  });
+
+  it('should render all tabs correctly', async () => {
+    const data: any = generateGetStudioHomeDataApiResponse();
+
+    render();
+    axiosMock.onGet(getStudioHomeApiUrl()).reply(200, data);
+    await executeThunk(fetchStudioHomeData(), store.dispatch);
+
+    expect(screen.getByRole('tab', { name: tabMessages.coursesTabTitle.defaultMessage })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: tabMessages.librariesTabTitle.defaultMessage })).toBeInTheDocument();
+  });
+
+  it('should not render libraries tab and default to courses when librariesV2Enabled is false', async () => {
+    render({ librariesV2Enabled: false });
+    axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+    await executeThunk(fetchStudioHomeData(), store.dispatch);
+
+    expect(screen.getByRole('tab', { name: tabMessages.coursesTabTitle.defaultMessage })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: tabMessages.librariesTabTitle.defaultMessage })).not.toBeInTheDocument();
+
+    const locationDisplay = screen.getByTestId('location-display');
+    expect(locationDisplay).toHaveTextContent('/home');
+  });
+
+  describe('course tab', () => {
+    it('should render specific course details', async () => {
+      render();
+      const data = generateGetStudioCoursesApiResponseV2();
+      await axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+      await axiosMock.onGet(courseApiLinkV2).reply(200, data);
+      await executeThunk(fetchStudioHomeData(), store.dispatch);
+
+      expect(screen.getByText(studioHomeMock.courses[0].displayName)).toBeVisible();
+
+      expect(screen.getByText(
+        `${studioHomeMock.courses[0].org} / ${studioHomeMock.courses[0].number} / ${studioHomeMock.courses[0].run}`,
+      )).toBeVisible();
+    });
+
+    it('should render default sections when courses are empty', async () => {
+      const data = generateGetStudioCoursesApiResponseV2();
+      data.results.courses = [];
+
+      render();
+      await axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+      await axiosMock.onGet(courseApiLinkV2).reply(200, data);
+      await executeThunk(fetchStudioHomeData(), store.dispatch);
+
+      expect(screen.getByText(`Are you staff on an existing ${studioShortName} course?`)).toBeInTheDocument();
+
+      expect(screen.getByText(messages.defaultSection_1_Description.defaultMessage)).toBeInTheDocument();
+
+      expect(screen.getByRole('button', { name: messages.defaultSection_2_Title.defaultMessage })).toBeInTheDocument();
+
+      expect(screen.getByText(messages.defaultSection_2_Description.defaultMessage)).toBeInTheDocument();
+    });
+
+    it('should render course fetch failure alert', async () => {
+      render();
+      await axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+      await axiosMock.onGet(courseApiLinkV2).reply(404);
+      await executeThunk(fetchStudioHomeData(), store.dispatch);
+
+      expect(screen.getByText(tabMessages.courseTabErrorMessage.defaultMessage)).toBeVisible();
+    });
+
+    it('should render pagination when there are courses', async () => {
+      render({ isPaginationCoursesEnabled: true });
+      await axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+      await axiosMock.onGet(courseApiLinkV2).reply(200, generateGetStudioCoursesApiResponseV2());
+      await executeThunk(fetchStudioHomeData('', true, {}), store.dispatch);
+      const data = generateGetStudioCoursesApiResponseV2();
+      const coursesLength = data.results.courses.length;
+      const totalItems = data.count;
+      const paginationInfoText = `Showing ${coursesLength} of ${totalItems}`;
+
+      expect(screen.getByText(studioHomeMock.courses[0].displayName)).toBeVisible();
+
+      const pagination = screen.getByRole('navigation');
+      const paginationInfo = screen.getByTestId('pagination-info');
+      expect(paginationInfo.textContent).toContain(paginationInfoText);
+      expect(pagination).toBeVisible();
+    });
+
+    it('should not render pagination when there are not courses', async () => {
+      const data = generateGetStudioCoursesApiResponseV2();
+      data.results.courses = [];
+      render();
+      await axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+      await axiosMock.onGet(courseApiLinkV2).reply(200, data);
+      await executeThunk(fetchStudioHomeData(), store.dispatch);
+
+      const pagination = screen.queryByRole('navigation');
+      expect(pagination).not.toBeInTheDocument();
+    });
+
+    it('should set the url path to home when switching away then back to courses tab', async () => {
+      const data = generateGetStudioCoursesApiResponseV2();
+      data.results.courses = [];
+      await axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+      await axiosMock.onGet(courseApiLinkV2).reply(200, data);
+      render();
+      await executeThunk(fetchStudioHomeData(), store.dispatch);
+
+      const firstLocationDisplay = await screen.findByTestId('location-display');
+      expect(firstLocationDisplay).toHaveTextContent('/home');
+
+      const librariesTab = screen.getByRole('tab', { name: tabMessages.librariesTabTitle.defaultMessage });
+      fireEvent.click(librariesTab);
+
+      expect(librariesTab).toHaveClass('active');
+      const secondLocationDisplay = await screen.findByTestId('location-display');
+      expect(secondLocationDisplay).toHaveTextContent('/libraries');
+
+      const coursesTab = screen.getByRole('tab', { name: tabMessages.coursesTabTitle.defaultMessage });
+      fireEvent.click(coursesTab);
+
+      expect(coursesTab).toHaveClass('active');
+      const thirdLocationDisplay = await screen.findByTestId('location-display');
+      expect(thirdLocationDisplay).toHaveTextContent('/home');
+    });
+  });
+
+  describe('taxonomies tab', () => {
+    it('should not show taxonomies tab on page if not enabled', async () => {
+      setConfig({
+        ...getConfig(),
+        ENABLE_TAGGING_TAXONOMY_PAGES: 'false',
+      });
+
+      render();
+      await axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+      await executeThunk(fetchStudioHomeData(), store.dispatch);
+
+      await screen.findByText(tabMessages.coursesTabTitle.defaultMessage);
+      expect(screen.queryByText(tabMessages.taxonomiesTabTitle.defaultMessage)).toBeNull();
+    });
+
+    it('should redirect to taxonomies page', async () => {
+      setConfig({
+        ...getConfig(),
+        ENABLE_TAGGING_TAXONOMY_PAGES: 'true',
+      });
+
+      render();
+      await axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+      await executeThunk(fetchStudioHomeData(), store.dispatch);
+
+      const taxonomiesTab = await screen.findByText(tabMessages.taxonomiesTabTitle.defaultMessage);
+      fireEvent.click(taxonomiesTab);
+
+      const locationDisplay = await screen.findByTestId('location-display');
+      expect(locationDisplay).toHaveTextContent('/taxonomies');
+    });
+  });
+
+  describe('library tab', () => {
+    beforeEach(async () => {
+      await axiosMock.onGet(courseApiLinkV2).reply(200, generateGetStudioCoursesApiResponseV2());
+    });
+
+    it('should switch to Libraries tab and render specific v2 library details', async () => {
+      render();
+      await axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+      await executeThunk(fetchStudioHomeData(), store.dispatch);
+
+      const librariesTab = await screen.findByRole('tab', { name: tabMessages.librariesTabTitle.defaultMessage });
+      fireEvent.click(librariesTab);
+
+      expect(librariesTab).toHaveClass('active');
+
+      await screen.findByText('Showing 2 of 2');
+
+      expect(screen.getByText(contentLibrariesListV2.results[0].title)).toBeVisible();
+      expect(screen.getByText(
+        `${contentLibrariesListV2.results[0].org} / ${contentLibrariesListV2.results[0].slug}`,
+      )).toBeVisible();
+
+      expect(screen.getByText(contentLibrariesListV2.results[1].title)).toBeVisible();
+      expect(screen.getByText(
+        `${contentLibrariesListV2.results[1].org} / ${contentLibrariesListV2.results[1].slug}`,
+      )).toBeVisible();
+    });
+
+    it('should show a "not found" message if no v2 libraries were loaded', async () => {
+      mockGetContentLibraryV2List.applyMockEmpty();
+      render();
+      await axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+      await executeThunk(fetchStudioHomeData(), store.dispatch);
+
+      const librariesTab = await screen.findByRole('tab', { name: tabMessages.librariesTabTitle.defaultMessage });
+      fireEvent.click(librariesTab);
+
+      expect(librariesTab).toHaveClass('active');
+
+      expect(
+        await screen.findByText(
+          tabMessages.librariesV2TabLibraryNotFoundAlertMessage.defaultMessage,
+        ),
+      ).toBeVisible();
+    });
+
+    it('should render v2 libraries fetch failure alert', async () => {
+      mockGetContentLibraryV2List.applyMockError();
+      await axiosMock.onGet(getStudioHomeApiUrl()).reply(200, generateGetStudioHomeDataApiResponse());
+      render();
+      const user = userEvent.setup();
+      await act(async () => executeThunk(fetchStudioHomeData(), store.dispatch));
+
+      const librariesTab = await screen.findByRole('tab', { name: tabMessages.librariesTabTitle.defaultMessage });
+      await user.click(librariesTab);
+
+      expect(librariesTab).toHaveClass('active');
+
+      expect(
+        await screen.findByText(
+          tabMessages.librariesTabErrorMessage.defaultMessage,
+        ),
+      ).toBeVisible();
+    });
+  });
+});

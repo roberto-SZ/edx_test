@@ -1,12 +1,23 @@
 from django.apps import AppConfig
 
+from edx_django_utils.plugins.constants import PluginURLs, PluginSettings
+
 
 class ProfessorGatewayCreatorConfig(AppConfig):
     name = "professor_gateway_creator"
     verbose_name = "Professor Gateway: Course Creator Auto-Grant (CMS)"
 
-    # get_plugin_apps() (edx_django_utils.plugins) only includes apps that
-    # define this attribute -- being registered under the cms.djangoapp entry
-    # point group alone is not enough. No URLs/settings needed, so this is
-    # deliberately empty; its presence (not its contents) is what matters.
-    plugin_app = {}
+    plugin_app = {
+        PluginURLs.CONFIG: {
+            "cms.djangoapp": {
+                PluginURLs.NAMESPACE: "professor_gateway_creator",
+                PluginURLs.REGEX: r"^professor-gateway-creator/api/",
+                PluginURLs.RELATIVE_PATH: "urls",
+            },
+        },
+        PluginSettings.CONFIG: {
+            "cms.djangoapp": {
+                "common": {PluginSettings.RELATIVE_PATH: "settings.common"},
+            },
+        },
+    }

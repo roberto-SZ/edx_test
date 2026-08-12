@@ -72,7 +72,12 @@ class Command(BaseCommand):
         # installed in every process that might import this file.
         from openedx.core.djangoapps.site_configuration.models import SiteConfiguration
 
-        mfe_config = {"SITE_NAME": SITE_NAME}
+        mfe_config = {
+            "SITE_NAME": SITE_NAME,
+            # LMS_BASE_URL isn't known here without another setting lookup, so this
+            # stays a plain string matching the local dev URL. Adjust per deployment.
+            "FAVICON_URL": "http://local.openedx.io:8000/favicon.ico",
+        }
         # SITE_ID resolution has proven inconsistent across request contexts in this
         # deployment (see project memory), so we seed every Site row defensively
         # rather than guessing which one is "the" current site.
@@ -88,7 +93,7 @@ class Command(BaseCommand):
                 config.enabled = True
                 values = config.site_values or {}
                 values.setdefault("MFE_CONFIG", {})
-                values["MFE_CONFIG"]["SITE_NAME"] = SITE_NAME
+                values["MFE_CONFIG"].update(mfe_config)
                 config.site_values = values
                 config.save()
             self.stdout.write(f"  SiteConfiguration OK for {site.domain} (id={site.id})")

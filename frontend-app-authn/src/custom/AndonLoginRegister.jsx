@@ -55,19 +55,28 @@ const LoginForm = () => {
   );
 };
 
+// Fallback ако live fetch-ът на mfe_context се провали по каквато и да е причина
+// (мрежа/CORS/timing) — регистрацията никога не бива да блокира заради това.
+const FALLBACK_PROFESSION_OPTIONS = [['student', 'Student'], ['professor', 'Professor']];
+
 const RegisterForm = () => {
   const [fields, setFields] = useState({
     name: '', email: '', username: '', password: '', profession: '',
   });
-  const [professionOptions, setProfessionOptions] = useState([]);
+  const [professionOptions, setProfessionOptions] = useState(FALLBACK_PROFESSION_OPTIONS);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     getRegistrationFields().then((f) => {
-      const opts = f?.profession?.options || [];
-      setProfessionOptions(opts);
-    }).catch(() => {});
+      const opts = f?.profession?.options;
+      if (opts && opts.length > 0) {
+        setProfessionOptions(opts);
+      }
+    }).catch((err) => {
+      // eslint-disable-next-line no-console
+      console.warn('getRegistrationFields failed, using fallback profession options:', err);
+    });
   }, []);
 
   const onSubmit = async (e) => {

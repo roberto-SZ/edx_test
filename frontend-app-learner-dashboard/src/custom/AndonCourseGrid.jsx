@@ -25,6 +25,9 @@ const gridStyles = `
   }
   .andon-course-grid .pgn__card-wrapper-image-cap.horizontal {
     width: 100%;
+    /* Без това "Verified" ribbon-ът (position: absolute в официалния CSS)
+       губи опорната си точка и се закача далеч извън мястото си. */
+    position: relative;
   }
   /* Трите точки — червени */
   .andon-course-grid .pgn__dropdown-toggle-iconbutton {
