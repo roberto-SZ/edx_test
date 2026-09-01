@@ -194,6 +194,13 @@ export const useToolsMenuItems = (courseId: string) => {
         ),
       }] :
       []),
+    // Deliberately NOT adding Admin Panel here anymore -- Tools is the
+    // wrong place for it (it's not a course authoring tool, it's account-
+    // level navigation). It belongs under the username, same as every
+    // other app -- Studio's username dropdown just doesn't have an
+    // official slot yet (see the Studio avatar-menu note in the project
+    // notes), so it's pending that decision instead of living somewhere
+    // wrong in the meantime.
   ];
 
   return items;

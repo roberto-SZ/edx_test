@@ -33,6 +33,10 @@ const gridStyles = `
   .andon-course-grid .pgn__dropdown-toggle-iconbutton {
     color: #c00 !important;
   }
+  /* Дебел червен борд около картата на курса */
+  .andon-course-grid .course-card .pgn__card {
+    border: 4px solid #c00 !important;
+  }
   .andon-banner {
     background: #1a2b4c;
     color: #fff;

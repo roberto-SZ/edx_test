@@ -1,0 +1,12 @@
+{
+  // edx-professor-gateway-plugin's Python code (django, edx_django_utils, ...)
+  // only ever runs inside the Tutor/Docker LMS container -- there is no
+  // matching local venv on this machine, and there shouldn't be one (the
+  // plugin is never executed on the host). Pylance flags every such import
+  // as unresolved by default; that's expected, not a real bug, so it's
+  // silenced here rather than faked with a throwaway local venv.
+  "python.analysis.diagnosticSeverityOverrides": {
+    "reportMissingImports": "none",
+    "reportMissingModuleSource": "none"
+  }
+}

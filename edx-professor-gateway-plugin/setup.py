@@ -11,6 +11,7 @@ setup(
         ],
         "lms.djangoapp": [
             "professor_gateway_enroll = professor_gateway_enroll.apps:ProfessorGatewayEnrollConfig",
+            "professor_gateway_admin = professor_gateway_admin.apps:ProfessorGatewayAdminConfig",
         ],
     },
 )

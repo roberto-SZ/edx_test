@@ -1,0 +1,114 @@
+.andon-studio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: .75rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid #dde1e6;
+}
+
+.andon-studio-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.andon-studio-brand {
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.andon-studio-logo {
+  height: 28px;
+}
+
+.andon-studio-course-lockup {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  text-decoration: none;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.andon-studio-course-org {
+  font-size: .72rem;
+  color: #6c6e60;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+.andon-studio-course-title {
+  font-size: .95rem;
+  font-weight: 600;
+  color: #1b2430;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.andon-studio-header-nav {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex: 1 1 auto;
+}
+
+.andon-studio-nav-toggle {
+  color: #1f6f64 !important;
+}
+
+.andon-studio-header-right {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex: 0 0 auto;
+  position: relative;
+}
+
+.admin-dropdown {
+  position: relative;
+}
+
+.admin-dropdown-toggle {
+  background: none;
+  border: 1px solid #dde1e6;
+  border-radius: 6px;
+  padding: .4rem .8rem;
+  font-size: .92rem;
+  color: #1b2430;
+  cursor: pointer;
+}
+
+.admin-dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + .4rem);
+  min-width: 200px;
+  background: #fff;
+  border: 1px solid #dde1e6;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .1);
+  display: flex;
+  flex-direction: column;
+  padding: .4rem 0;
+  z-index: 1000;
+}
+
+.admin-dropdown-menu a {
+  padding: .55rem 1rem;
+  color: #1b2430;
+  text-decoration: none;
+  font-size: .92rem;
+}
+
+.admin-dropdown-menu a:hover {
+  background: #f0f1ea;
+}
+
+.admin-dropdown-divider {
+  border-top: 1px solid #dde1e6;
+  margin: .3rem 0;
+}

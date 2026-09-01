@@ -1,0 +1,51 @@
+// Kept byte-identical to the .admin-dropdown* rules in:
+//   frontend-app-admin-panel/src/nav/NavBar.scss
+//   frontend-app-course-authoring/src/custom/AndonStudioHeader.scss
+// That's the actual mechanism behind "same dropdown everywhere" -- not a
+// shared package (not set up yet), just three copies kept manually in sync.
+// Real tradeoff, written down: if one changes, the other two need the same
+// edit by hand.
+.admin-dropdown {
+  position: relative;
+}
+
+.admin-dropdown-toggle {
+  background: none;
+  border: 1px solid #dde1e6;
+  border-radius: 6px;
+  padding: .4rem .8rem;
+  font-size: .92rem;
+  color: #1b2430;
+  cursor: pointer;
+}
+
+.admin-dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + .4rem);
+  min-width: 200px;
+  background: #fff;
+  border: 1px solid #dde1e6;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .1);
+  display: flex;
+  flex-direction: column;
+  padding: .4rem 0;
+  z-index: 1000;
+}
+
+.admin-dropdown-menu a {
+  padding: .55rem 1rem;
+  color: #1b2430;
+  text-decoration: none;
+  font-size: .92rem;
+}
+
+.admin-dropdown-menu a:hover {
+  background: #f0f1ea;
+}
+
+.admin-dropdown-divider {
+  border-top: 1px solid #dde1e6;
+  margin: .3rem 0;
+}

@@ -1,0 +1,45 @@
+.andon-dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .75rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid #dde1e6;
+}
+
+.andon-dashboard-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.andon-dashboard-brand {
+  display: flex;
+}
+
+.andon-dashboard-logo {
+  height: 28px;
+}
+
+.andon-dashboard-nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.andon-dashboard-nav-item {
+  padding: .5rem .8rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: .92rem;
+  color: #1b2430;
+  text-decoration: none;
+}
+
+.andon-dashboard-nav-item.active {
+  background: #1f6f64;
+  color: #fff;
+}
+
+.andon-dashboard-nav-item:not(.active):hover {
+  background: #f0f1ea;
+}

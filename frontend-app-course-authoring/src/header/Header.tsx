@@ -1,9 +1,9 @@
-import { StudioHeader } from '@edx/frontend-component-header';
 import { getConfig } from '@edx/frontend-platform';
 import { useIntl } from '@edx/frontend-platform/i18n';
 import { type Container, useToggle } from '@openedx/paragon';
 
 import { SearchModal } from '../search-modal';
+import AndonStudioHeader from '../custom/AndonStudioHeader';
 import {
   useContentMenuItems,
   useLibrarySettingsMenuItems,
@@ -95,7 +95,7 @@ const Header = ({
 
   return (
     <>
-      <StudioHeader
+      <AndonStudioHeader
         org={org}
         number={number}
         title={title}
@@ -103,9 +103,6 @@ const Header = ({
         mainMenuDropdowns={mainMenuDropdowns}
         outlineLink={getOutlineLink()}
         searchButtonAction={meiliSearchEnabled ? openSearchModal : undefined}
-        containerProps={containerProps}
-        // TODO: remove isNewHomePage prop once StudioHeader drops support for it (https://github.com/openedx/frontend-app-authoring/issues/3086)
-        isNewHomePage={true}
       />
       {meiliSearchEnabled && (
         <SearchModal

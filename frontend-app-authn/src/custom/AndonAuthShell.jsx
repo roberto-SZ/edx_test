@@ -1,6 +1,7 @@
 import React from 'react';
-import PropTypes from 'prop-types';
+
 import { getConfig } from '@edx/frontend-platform';
+import PropTypes from 'prop-types';
 
 const styles = `
   .andon-shell { min-height: 100vh; display: flex; flex-direction: column; align-items: center; background: #f5f6fa; }
@@ -11,7 +12,7 @@ const styles = `
   }
   .andon-shell-hero h1 { color: #fff; font-weight: 800; font-size: 1.75rem; margin: 0; text-shadow: 0 2px 10px rgba(0,0,0,.15); }
   .andon-shell-card {
-    background: #fff; border-radius: 10px; box-shadow: 0 1px 8px rgba(0,0,0,.08);
+    background: #c00 !important; border-radius: 10px; box-shadow: 0 1px 8px rgba(0,0,0,.08);
     padding: 2rem; width: 100%; max-width: 420px; margin: 2rem 1rem;
   }
   .andon-field { width: 100%; padding: .65rem .75rem; margin-bottom: 1rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }

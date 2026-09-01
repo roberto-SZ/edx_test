@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en-us">
+  <head>
+      <title>Gradebook | <%= process.env.SITE_NAME %></title>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel="shortcut icon" href="<%=htmlWebpackPlugin.options.FAVICON_URL%>" type="image/x-icon" />
+      <!-- Cross-MFE theme sync: forces 'light' before the app's own theme hook runs. See professor_gateway_enroll/views.py::theme_sync_js. -->
+    <script src="http://local.openedx.io:8000/professor-gateway/api/theme-sync.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

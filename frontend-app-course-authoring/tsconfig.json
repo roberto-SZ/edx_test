@@ -1,6 +1,7 @@
 {
   "extends": "@edx/typescript-config",
   "compilerOptions": {
+    "ignoreDeprecations": "6.0",
     "strict": true,
     "outDir": "dist",
     "paths": {

@@ -313,62 +313,30 @@ class CertificateDesignView(APIView):
 
 
 _THEME_SYNC_JS = """
-// Shares the light/dark Paragon theme choice across every MFE on this
-// domain, the same way the login session already is -- via a domain-wide
-// cookie, not per-origin localStorage. @edx/frontend-platform's own theme
-// hook only ever reads localStorage, so this seeds it from the shared
-// cookie before that hook runs, and mirrors future writes back to the
-// cookie so the next MFE picks up the same choice.
+// Andon University: single fixed theme across every one of our own vendored
+// MFEs -- no toggle, no per-user choice, no dark variant. The one real
+// clickable toggle on the whole platform lived in the indigo theme's LMS
+// navbar templates (theme-toggle-button.html) and has been removed there
+// directly; this script is the other half, for our own vendored React apps
+// (authn/dashboard/Studio/admin-panel), which read their theme from
+// localStorage, not from that Django-rendered toggle's cookie.
+//
+// Forces 'light' unconditionally -- deliberately not 'dark': not every
+// vendored app's own webpack build ships a compiled "dark" variant bundle
+// (frontend-app-authn only builds "light"), so forcing 'dark' pointed that
+// app at a theme variant that doesn't exist in its own build, which meant
+// NO Paragon CSS loaded at all -- a blank white page, confirmed live
+// earlier this session. 'light' is always safe: every app's build includes
+// it.
 //
 // Served from ONE place (this LMS endpoint) instead of copy-pasted into
 // each vendored app's index.html -- adding a 5th, 10th, Nth MFE later is a
 // single <script src> line here, not another hand-copied inline block that
-// can silently drift or get forgotten (as happened with two of our four
-// apps the first time this was added inline).
+// can silently drift or get forgotten.
 (function () {
-  var THEME_KEY = 'selected-paragon-theme-variant';
-  var COOKIE_NAME = 'andon-theme-variant';
-  var COOKIE_DOMAIN = 'local.openedx.io';
-
-  function getCookie(name) {
-    var match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-    return match ? decodeURIComponent(match[1]) : null;
-  }
-  function setCookie(name, value) {
-    document.cookie = name + '=' + encodeURIComponent(value)
-      + '; domain=' + COOKIE_DOMAIN + '; path=/; max-age=31536000; SameSite=Lax';
-  }
-
   try {
-    var cookieValue = getCookie(COOKIE_NAME);
-    if (cookieValue) {
-      // A real, explicit cross-app choice exists (someone toggled the theme
-      // at some point) -- always honor that over whatever this one origin's
-      // localStorage happens to already hold.
-      window.localStorage.setItem(THEME_KEY, cookieValue);
-    } else {
-      // No shared choice was ever made. In principle @edx/frontend-platform
-      // should pick this MFE's dark variant on its own from
-      // `prefers-color-scheme` -- but that auto-detection isn't reliably
-      // kicking in for every one of our vendored apps, and the platform
-      // otherwise runs dark everywhere. Force dark explicitly instead of
-      // leaving it to chance, overwriting any stale local-only "light"
-      // value nobody actually chose on purpose. Anyone who prefers light
-      // can still toggle it manually afterward (that choice then persists
-      // and becomes the new shared cookie value).
-      window.localStorage.setItem(THEME_KEY, 'dark');
-    }
-  } catch (e) { /* localStorage/cookies unavailable -- ignore */ }
-
-  try {
-    var originalSetItem = window.localStorage.setItem.bind(window.localStorage);
-    window.localStorage.setItem = function (key, value) {
-      if (key === THEME_KEY) {
-        setCookie(COOKIE_NAME, value);
-      }
-      return originalSetItem(key, value);
-    };
-  } catch (e) { /* ignore */ }
+    window.localStorage.setItem('selected-paragon-theme-variant', 'light');
+  } catch (e) { /* localStorage unavailable -- ignore, app falls back to its own default (light) */ }
 })();
 """.strip()
 
@@ -384,37 +352,59 @@ def theme_sync_js(request):
     return response
 
 
-_DARK_THEME_CSS_UPSTREAM_URL = (
+_LIGHT_THEME_CSS_UPSTREAM_URL = (
     "https://raw.githubusercontent.com/edly-io/brand-openedx/"
-    "refs/heads/ulmo/indigo/dist/dark.min.css"
+    "refs/heads/ulmo/indigo/dist/light.min.css"
 )
 
+# Andon Университет green accent, layered on top of the baseline palette
+# below. Only touches the semantic tokens that drive accent/border color
+# (buttons, active nav, card borders, focus rings) -- never a raw selector,
+# so it keeps working even if Studio's own markup/class names change in a
+# future Open edX release.
+_STUDIO_ACCENT_OVERRIDE_CSS = """
+:root {
+  --pgn-color-primary-base: #1E7A3D;
+  --pgn-color-primary-700: #175C2E;
+  --pgn-color-primary-100: #D9F0E1;
+  --pgn-color-card-border-base: #1E7A3D;
+  --pgn-color-btn-bg-primary: #1E7A3D;
+  --pgn-color-btn-hover-bg-primary: #175C2E;
+  --pgn-color-nav-tabs-base-link-active-text: #1E7A3D;
+  --pgn-color-nav-tabs-base-link-active-bg: #D9F0E1;
+}
+""".strip()
 
-def theme_dark_css(request):
-    """Proxies the platform's own dark theme CSS as a normal, unconditionally
-    loaded stylesheet -- not the dynamically-injected alternate/current pair
+
+def studio_theme_css(request):
+    """Proxies Paragon's OWN baseline light theme, then layers our green
+    accent override on top -- as one plain, unconditionally loaded
+    stylesheet, not the dynamically-injected alternate/current pair
     @edx/frontend-platform's own theme hook manages.
 
-    Both light.min.css and dark.min.css define the SAME `:root { --pgn-color-*:
-    ... }` custom properties with different values -- whichever one the
-    browser treats as the active (non-"alternate") stylesheet wins the
-    cascade. The platform's own hook is supposed to pick the right one based
-    on the stored preference, but doesn't reliably for every one of our
-    vendored apps (course-authoring in particular kept rendering the light
-    palette despite the correct 'dark' value already present in
-    localStorage/cookie). Loading this CSS as a plain <link> placed after
-    anything the hook injects (see each app's index.html) guarantees the
-    dark palette wins the cascade regardless of that hook's behavior.
+    Root cause this works around: `.dropdown-menu` (and plenty of other
+    Studio surfaces) style themselves purely from `var(--pgn-color-*)` with
+    no fallback. When the platform's theme hook fails to successfully load
+    a light/dark variant CSS for this app (confirmed happening --
+    course-authoring is the one app where it doesn't reliably kick in),
+    those custom properties are simply undefined, not merely "wrong" --
+    which is why the dropdown menu rendered fully transparent, not just the
+    wrong color. Loading Paragon's baseline unconditionally guarantees every
+    token has SOME real value; the accent block after it only overrides the
+    handful of tokens that carry brand color, which is the officially
+    supported customization surface (the same `brandOverride` mechanism
+    Open edX itself documents) -- not a rewrite of Studio's own CSS.
 
-    Proxied rather than copy-pasted so it always mirrors upstream instead of
-    silently going stale.
+    Proxied (not copy-pasted) so the baseline always mirrors upstream
+    instead of silently going stale.
     """
     try:
-        upstream = requests.get(_DARK_THEME_CSS_UPSTREAM_URL, timeout=5)
+        upstream = requests.get(_LIGHT_THEME_CSS_UPSTREAM_URL, timeout=5)
         upstream.raise_for_status()
         css = upstream.text
     except requests.RequestException:
-        css = "/* dark theme CSS temporarily unavailable */"
+        css = "/* baseline theme CSS temporarily unavailable */"
+    css = f"{css}\n{_STUDIO_ACCENT_OVERRIDE_CSS}"
     response = HttpResponse(css, content_type="text/css")
     response["Cache-Control"] = "public, max-age=3600"
     return response

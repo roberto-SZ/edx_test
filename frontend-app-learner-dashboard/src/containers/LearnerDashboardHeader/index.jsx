@@ -1,44 +1,22 @@
 import React from 'react';
 
 import MasqueradeBar from 'containers/MasqueradeBar';
-import { AppContext } from '@edx/frontend-platform/react';
-import Header from '@edx/frontend-component-header';
-import { useInitializeLearnerHome } from 'data/hooks';
-import urls from 'data/services/lms/urls';
 
 import ConfirmEmailBanner from './ConfirmEmailBanner';
-
-import { useLearnerDashboardHeaderMenu, findCoursesNavClicked } from './hooks';
+import AndonDashboardHeader from '../../custom/AndonDashboardHeader';
 
 import './index.scss';
 
-export const LearnerDashboardHeader = () => {
-  const { authenticatedUser } = React.useContext(AppContext);
-  const { data: learnerData } = useInitializeLearnerHome();
-  const courseSearchUrl = learnerData?.platformSettings?.courseSearchUrl || '';
-
-  const exploreCoursesClick = () => {
-    findCoursesNavClicked(urls.baseAppUrl(courseSearchUrl));
-  };
-
-  const learnerHomeHeaderMenu = useLearnerDashboardHeaderMenu({
-    courseSearchUrl,
-    authenticatedUser,
-    exploreCoursesClick,
-  });
-
-  return (
-    <>
-      <ConfirmEmailBanner />
-      <Header
-        mainMenuItems={learnerHomeHeaderMenu.mainMenu}
-        secondaryMenuItems={learnerHomeHeaderMenu.secondaryMenu}
-        userMenuItems={learnerHomeHeaderMenu.userMenu}
-      />
-      <MasqueradeBar />
-    </>
-  );
-};
+// Full replacement of @edx/frontend-component-header's <Header> -- see
+// custom/AndonDashboardHeader.jsx for why (the avatar toggle button isn't
+// actually part of the slotted menu, only its dropdown panel is).
+export const LearnerDashboardHeader = () => (
+  <>
+    <ConfirmEmailBanner />
+    <AndonDashboardHeader />
+    <MasqueradeBar />
+  </>
+);
 
 LearnerDashboardHeader.propTypes = {};
 

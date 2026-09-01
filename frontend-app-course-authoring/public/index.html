@@ -9,6 +9,14 @@
            vendored app pulls the same shim instead of copy-pasting it (see
            professor_gateway_enroll/views.py::theme_sync_js). -->
       <script src="http://local.openedx.io:8000/professor-gateway/api/theme-sync.js"></script>
+      <!-- Guarantees Paragon's --pgn-color-* tokens always have a real value
+           in Studio (the theme hook's dynamic <link> injection doesn't
+           reliably fire for this app -- undefined tokens, not just wrong
+           ones, is what made the dropdown menu render fully transparent),
+           then layers our green accent override on top of that baseline --
+           see professor_gateway_enroll/views.py::studio_theme_css. Kept as
+           the LAST element in <head> so it wins the cascade. -->
+      <link rel="stylesheet" href="http://local.openedx.io:8000/professor-gateway/api/studio-theme.css">
   </head>
   <body>
     <div id="root"></div>
